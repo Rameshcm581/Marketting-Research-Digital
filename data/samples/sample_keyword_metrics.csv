@@ -1,0 +1,5 @@
+# SYNTHETIC SAMPLE DATA - every figure is invented for testing; not market research
+keyword,search_volume,country,period_start,period_end,classification,method_note
+ocean coloring book,11,US,2025-01-01,2025-12-31,reported,
+Ocean Animals Coloring Book,22,US,2025-01-01,2025-12-31,estimate,Invented estimate method for testing
+invented test keyword,0,US,2025-01-01,2025-12-31,,

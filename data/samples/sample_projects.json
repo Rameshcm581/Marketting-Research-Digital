@@ -1,0 +1,130 @@
+{
+  "notice": "SYNTHETIC SAMPLE DATA. Every source, quote and number here is invented for testing. It says nothing about any real market. Do not use it for decisions.",
+  "projects": [
+    {
+      "project": {
+        "name": "SAMPLE - Ocean coloring book",
+        "category": "coloring_book",
+        "niche": "Ocean animals coloring book",
+        "target_audience": "Parents of children aged 4 to 8",
+        "target_country": "US",
+        "language": "en",
+        "product_format": "paperback",
+        "research_keywords": ["ocean coloring book", "sea animals coloring book", "coloring book for kids"]
+      },
+      "sources": [
+        {
+          "source": {
+            "source_type": "google_trends_export",
+            "title": "SYNTHETIC trends export",
+            "reference": "Invented file name: sample_trends.csv",
+            "collected_on": "2026-01-15",
+            "country": "US",
+            "collection_method": "sample_data",
+            "is_synthetic": true
+          },
+          "evidence": [
+            {
+              "classification": "observed",
+              "excerpt": "Invented test row for 'ocean coloring book'.",
+              "metric_name": "relative_interest",
+              "metric_value": 11,
+              "metric_unit": "index_0_100",
+              "period_start": "2025-01-01",
+              "period_end": "2025-12-31"
+            }
+          ]
+        },
+        {
+          "source": {
+            "source_type": "survey",
+            "title": "SYNTHETIC parent survey",
+            "reference": "Invented survey used only to test the application",
+            "collected_on": "2026-01-15",
+            "country": "US",
+            "collection_method": "sample_data",
+            "llm_use_permission": "allowed",
+            "llm_permission_basis": "Invented text written for this sample file",
+            "is_synthetic": true
+          },
+          "evidence": [
+            {
+              "classification": "reported",
+              "excerpt": "Invented response: thin paper lets marker ink bleed through."
+            }
+          ]
+        },
+        {
+          "source": {
+            "source_type": "user_observation",
+            "title": "SYNTHETIC marketplace observation",
+            "reference": "Invented example of a note taken while viewing a listing",
+            "collected_on": "2026-01-15",
+            "country": "US",
+            "collection_method": "sample_data",
+            "is_marketplace_content": true,
+            "is_synthetic": true
+          },
+          "evidence": [
+            {
+              "classification": "observed",
+              "excerpt": "Invented listing price used to test price handling.",
+              "metric_name": "list_price",
+              "metric_value": 1.23,
+              "metric_unit": "USD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": {
+        "name": "SAMPLE - Printable phonics pack",
+        "category": "printable_digital_product",
+        "niche": "Printable phonics worksheets",
+        "target_audience": "Home educators of early readers",
+        "target_country": "GB",
+        "language": "en-GB",
+        "product_format": "printable_pdf",
+        "research_keywords": ["phonics worksheets", "printable phonics pack"]
+      },
+      "sources": [
+        {
+          "source": {
+            "source_type": "web_page",
+            "title": "SYNTHETIC article",
+            "url": "https://example.com/sample/phonics",
+            "publisher": "Invented Publisher",
+            "collected_on": "2026-01-15",
+            "country": "GB",
+            "collection_method": "sample_data",
+            "is_synthetic": true
+          },
+          "evidence": [
+            {
+              "classification": "estimate",
+              "excerpt": "Invented inputs for a production cost estimate.",
+              "metric_name": "production_cost",
+              "metric_value": 4.56,
+              "metric_unit": "GBP",
+              "method_note": "Made-up number for testing. A real estimate would list its inputs and formula."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "project": {
+        "name": "SAMPLE - Adult botanical coloring",
+        "category": "adult_coloring_book",
+        "niche": "Botanical illustrations for relaxation",
+        "target_audience": "Adults looking for a screen-free hobby",
+        "target_country": "WW",
+        "language": "en",
+        "product_format": "spiral_bound",
+        "research_keywords": ["botanical coloring book"]
+      },
+      "sources": []
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+# WHAT THIS FILE DOES
+# It ignores files BY NAME AND LOCATION. It is a safety net, not a guarantee. It
+# cannot catch a secret or export with an unexpected name or no extension, or one
+# pasted into a source or documentation file. Check "git status" before every
+# commit and add files by name. See "Keeping private files out of Git" in README.md.
+#
+# The only data files meant to be tracked are listed by name in the last section.
+
+# ---- Environment files
+.env
+.env.*
+*.env
+.envrc
+
+# ---- Keys, certificates and SSH
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.ppk
+*.jks
+*.keystore
+*.gpg
+*.asc
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+.ssh/
+.gnupg/
+
+# ---- Credential and token files
+# JSON and text files (service-account keys, token.txt) are covered by the data
+# rules below. Names are specific so that source files are not hidden.
+.aws/
+.netrc
+.npmrc
+.pypirc
+.git-credentials
+*.token
+*.secret
+/token
+/credentials
+/secrets
+secrets.toml
+secrets.yaml
+secrets.yml
+secrets.ini
+*credentials*.yaml
+*credentials*.yml
+*credentials*.ini
+*credentials*.toml
+*secret*.yaml
+*secret*.yml
+*secret*.ini
+*secret*.toml
+*service*key*.yaml
+*service*key*.yml
+/.claude/settings.local.json
+
+# ---- Databases, dumps and backups, wherever they are
+*.db
+*.db-*
+*.db.*
+*.db3
+*.sqlite
+*.sqlite-*
+*.sqlite.*
+*.sqlite3
+*.sqlite3-*
+*.sqlite3.*
+*.duckdb
+*.mdb
+*.accdb
+*.[dD][aA][tT]
+*.[bB][aA][kK]
+*.[bB][aA][cC][kK][uU][pP]
+*.[dD][uU][mM][pP]
+*.[oO][lL][dD]
+*.[oO][rR][iI][gG]
+# SQL files may be database dumps. Only numbered migrations are allowed (below).
+*.[sS][qQ][lL]
+
+# ---- Research data and exports: tables, structured data and text
+*.[cC][sS][vV]
+*.[tT][sS][vV]
+*.[jJ][sS][oO][nN]
+*.[jJ][sS][oO][nN][lL]
+*.[nN][dD][jJ][sS][oO][nN]
+*.[tT][xX][tT]
+*.[xX][mM][lL]
+*.[pP][aA][rR][qQ][uU][eE][tT]
+*.[fF][eE][aA][tT][hH][eE][rR]
+*.[pP][kK][lL]
+*.[pP][iI][cC][kK][lL][eE]
+
+# ---- Spreadsheets, documents and generated reports
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[xX][lL][sS][mM]
+*.[oO][dD][sS]
+*.[pP][dD][fF]
+*.[dD][oO][cC]
+*.[dD][oO][cC][xX]
+*.[oO][dD][tT]
+*.[rR][tT][fF]
+*.[pP][pP][tT]
+*.[pP][pP][tT][xX]
+*.[hH][tT][mM][lL]
+*.[hH][tT][mM]
+*-report.md
+*_report.md
+*.ipynb
+
+# ---- Archives, which can hide any of the above
+*.[zZ][iI][pP]
+*.[tT][aA][rR]
+*.[gG][zZ]
+*.[tT][gG][zZ]
+*.[bB][zZ]2
+*.[xX][zZ]
+*.7[zZ]
+*.[rR][aA][rR]
+
+# ---- Private folders at the project root
+# Anchored with "/" so that source packages with these names stay tracked.
+/private/
+/exports/
+/reports/
+/output/
+/outputs/
+/notes/
+/backups/
+
+# ---- Logs, including rotated copies such as app.log.1
+/logs/
+*.log
+*.log.*
+
+# ---- Environments, caches and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+/build/
+/dist/
+*.egg-info/
+
+# ---- Editors and operating systems
+.idea/
+.vscode/
+.ipynb_checkpoints/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---- data/ holds local databases; only the synthetic samples are tracked
+data/*
+!data/samples/
+data/samples/*
+
+# ---- APPROVED EXCEPTIONS: every tracked file that the rules above would ignore.
+# Add a line only after reading the whole file. A test checks this list.
+
+# A settings template with no values filled in
+!.env.example
+# Numbered database migrations (source code)
+!src/publishing_research/db/migrations/[0-9][0-9][0-9][0-9]_*.sql
+# Synthetic sample data, invented for testing
+!data/samples/sample_projects.json
+!data/samples/sample_keyword_metrics.csv
+!data/samples/sample_google_trends.csv
+# Synthetic test fixture: made-up terms and generated values in the layout of a
+# Trends export. No real export is tracked. See TRENDS_VALIDATION.md.
+!tests/fixtures/google_trends/synthetic_weekly_time_series.csv

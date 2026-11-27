@@ -274,20 +274,40 @@ responsible for checking them. The software therefore takes the cautious side:
    `prohibited`. Only `allowed` content can be sent.
 2. `allowed` requires a written basis, for example "my own survey" or "licence
    clause 4.2 permits AI processing".
-3. Sources marked as marketplace content are **always blocked** in the MVP.
-   Recognised marketplace links, in the URL or the reference text, are marked
-   automatically; the user marks others.
-   Recognition works from a domain list and can miss sites, so rule 1 is the main
-   safeguard.
+3. Marketplace content is **always blocked** in the MVP; `allowed` never
+   overrides it. A source is marked automatically when its URL, title, reference
+   or publisher has a recognised marketplace link, or its title, reference or
+   publisher names Amazon, Etsy, Payhip, Gumroad, Society6 or Zazzle. The user
+   marks others. The same rules run whenever permission is checked, so older
+   records are covered. Any code that sends evidence must also refuse evidence
+   text containing a marketplace link. Recognition works from lists and wording,
+   errs towards blocking and can still miss content (README, "Marketplace
+   content"), so rule 1 is the main safeguard.
 4. Planned web search excludes recognised marketplace domains, so that their pages
    do not reach the model through search results.
 
 5. A retracted source is blocked, whatever permission it had.
+6. Each evidence record also needs its own grant, given for the exact text that
+   would be sent. No grant means blocked. Grants can be revoked.
+7. A keyword can be sent only if every source that supplied or measured it passes
+   these rules and none is retracted. An imported keyword needs such a source.
+8. Sample projects and synthetic records may be used only with the offline fake
+   provider. These rules apply to **every** model provider, and one gateway
+   enforces them.
+9. A source's permission for LLM use can be revoked without retracting the source.
+   Revocation covers its evidence and keywords and cannot be undone.
+10. The fake provider is for tests, development and sample projects. Real providers
+    are unavailable until the durable budget ledger is implemented.
+11. Permissions are checked again in the transaction that marks a request as
+    transmitting, immediately before it is sent. After that it cannot be recalled.
+12. The exact text of a request is kept 90 days. It is deleted only on command,
+    with a dry run available; everything else about the request is kept. Original
+    source and evidence records are never deleted by this.
 
 Rule 3 is stricter than the requirement ("where terms prohibit"). Relaxing it for
 a licensed case should be a deliberate code change after the terms are reviewed.
 
 Text the user types into project fields (niche, audience, keywords) is treated as
 the user's own. Do not paste marketplace listings into those fields. **Imported**
-keyword text is not covered by this: before any keyword is sent to a model (MS3),
-it must be checked against the permissions of the sources it came from.
+keyword text is not covered by this: it is checked against the permissions of the
+sources it came from (rule 7).

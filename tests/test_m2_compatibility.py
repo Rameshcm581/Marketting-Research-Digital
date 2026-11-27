@@ -93,7 +93,7 @@ def upgraded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Database,
     new = Database(path)
     with pytest.raises(DatabaseError, match="not up to date"):
         new.check_ready()
-    assert new.migrate() == [3, 4]
+    assert new.migrate() == [3, 4, 5, 6, 7]
     new.check_ready()
     return new, rows, keywords
 
@@ -101,8 +101,16 @@ def upgraded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Database,
 def test_upgrade_changes_no_existing_row_or_support_status(upgraded: Any) -> None:
     database, before, keywords = upgraded
     after = dump(database)
-    assert after.keys() - before.keys() == {"sample_history_overrides"}  # added by 0004
-    assert after["sample_history_overrides"] == []
+    added = after.keys() - before.keys()
+    assert added == {
+        "sample_history_overrides",  # 0004
+        "llm_evidence_grants", "llm_grant_revocations", "llm_requests",  # 0005
+        "llm_request_evidence", "llm_request_keywords", "llm_request_outcomes",
+        "llm_source_revocations",  # 0006
+        "llm_request_content", "llm_request_retention", "llm_request_events",  # 0007
+        "llm_deletion_batches", "llm_content_deletions", "llm_deletion_cleanups",
+    }  # fmt: skip
+    assert all(after[table] == [] for table in added)
     for table, rows in before.items():
         if table not in ("schema_migrations", "sqlite_sequence"):
             assert after[table] == rows, table

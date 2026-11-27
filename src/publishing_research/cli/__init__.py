@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from publishing_research.cli import audit, evidence, imports, keywords, projects
+from publishing_research.cli import audit, evidence, imports, keywords, llm_requests, projects
 from publishing_research.config import load_settings
 from publishing_research.db.database import Database
 from publishing_research.errors import ImportRejectedError, ResearchAssistantError
@@ -29,7 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", type=Path, help="database file (overrides PR_DATABASE_PATH)")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init-db", help="create or upgrade the database")
-    for module in (projects, evidence, imports, keywords, audit):
+    for module in (projects, evidence, imports, keywords, audit, llm_requests):
         module.register(commands)
     return parser
 

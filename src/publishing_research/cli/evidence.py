@@ -12,7 +12,7 @@ from publishing_research.cli.common import (
 )
 from publishing_research.db.database import Database
 from publishing_research.domain.enums import EvidenceClassification, SourceType
-from publishing_research.domain.evidence import EvidenceCreate, SourceCreate
+from publishing_research.domain.evidence import EvidenceCreate, SourceCreate, marketplace_signal
 from publishing_research.domain.retraction import RetractionCreate
 from publishing_research.errors import InputError
 from publishing_research.services.evidence import EvidenceService
@@ -78,7 +78,16 @@ def _add_source(args: argparse.Namespace, database: Database) -> None:
         print("Note: to load figures from a Trends CSV file, use 'import trends'.")
     data = SourceCreate.model_validate({**source_values(args), "source_type": args.type})
     source = EvidenceService(database).add_source(args.project_id, data)
-    marked = " (marked as marketplace content)" if source.is_marketplace_content else ""
+    marked = ""
+    if source.is_marketplace_content:
+        found = marketplace_signal(
+            url=source.url,
+            title=source.title,
+            reference=source.reference,
+            publisher=source.publisher,
+        )
+        why = f": {found}" if found else ""
+        marked = f" (marked as marketplace content{why})"
     print(f"Added source {source.id} to project {source.project_id}{marked}")
 
 

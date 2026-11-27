@@ -396,7 +396,7 @@ def test_upgrading_a_milestone_1_database_keeps_every_row(tmp_path: Path) -> Non
     new = Database(path)
     with pytest.raises(DatabaseError, match="not up to date"):
         new.check_ready()
-    assert new.migrate() == [2, 3, 4]
+    assert new.migrate() == [2, 3, 4, 5, 6, 7]
     new.check_ready()
 
     after = dump(new)

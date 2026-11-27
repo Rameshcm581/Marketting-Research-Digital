@@ -332,15 +332,88 @@ record (`history_override_reason`, `history_override_matches`). Runs also record
 without stored fingerprints are matched only by the application; the database
 accepts them as named matches.
 
-## Part 5: Planned (not yet created)
+## Part 5: Implemented in migration 0005 (LLM permission and request record)
+
+Added by Milestone 3, step 3.1. It adds six `STRICT` tables and their triggers.
+**No existing table, trigger, column or row is changed.** Every existing evidence
+record starts without permission to be sent. As with any upgrade, older code
+refuses the database afterwards: back up first. There are no columns for keys.
+
+| Table | Purpose and key columns |
+|-------|-------------------------|
+| `llm_evidence_grants` | evidence, SHA-256 of the exact text shown, basis, time. At most one unrevoked grant per record |
+| `llm_grant_revocations` | grant (once), reason, time |
+| `llm_requests` | project, **unique** plan ID, task, provider, provider kind, model, prompt ID, version and hash, **exact content sent** and its hash, price entry, estimate |
+| `llm_request_evidence` | request, evidence, grant, text hash |
+| `llm_request_keywords` | request, keyword |
+| `llm_request_outcomes` | one per request: status, error kind, may have been processed, stop reason, model and request ID reported, token counts (**NULL if not reported**), cost computed from them, response hash (**not the text**), latency |
+
+A request is recorded **before** it is sent. One without an outcome was
+interrupted and may have been sent.
+
+**Triggers:** all six tables are append-only. A grant needs active evidence of an
+active project and an unretracted source that is `allowed` and not marked as
+marketplace content. A request cannot be recorded for an archived project, or for
+an external provider in a sample project. Linked evidence needs a live grant for
+that record and text, in the same project, with nothing retracted. Linked keywords
+need every supplying source to be permitted. Nothing can be added after the
+outcome. The database **cannot** judge what a text says, apply the marketplace
+name rules, or check that a hash matches its text; the application does that.
+
+## Part 6: Implemented in migration 0006 (revoking a source's LLM permission)
+
+Added by the step 3.1 hardening. One table and five triggers; **no existing table,
+trigger, column or row is changed.**
+
+**Why a migration:** sources are append-only, so their permission cannot be edited.
+Revoking every evidence grant did not stop a source's keywords from being sent, and
+retracting a source also withdraws its figures from other research.
+
+| Table | Purpose and key columns |
+|-------|-------------------------|
+| `llm_source_revocations` | source (**once**), reason, time |
+
+**Triggers:** append-only; a revoked source cannot receive an evidence grant, and
+its evidence and keywords (from the importing source or any measurement) cannot be
+recorded in a request. These add to the triggers of 0005. The marketplace name
+rules remain in the application only.
+
+## Part 7: Implemented in migration 0007 (retention and request lifecycle)
+
+Added by step 3.1.1. **It moves the stored request text:** `llm_requests.content` is
+copied into `llm_request_content`, the copy is checked row by row (any difference
+aborts the whole upgrade), and then the old column is dropped. No row is deleted and
+no source, evidence, keyword or project table changes. Back up first.
+
+| Table | Purpose and key columns |
+|-------|-------------------------|
+| `llm_request_content` | request, exact text. The **only** deletable record |
+| `llm_request_retention` | request, created at, expires at (checked: 90 days later) |
+| `llm_request_events` | lifecycle history: request, state, detail, time |
+| `llm_deletion_batches` | cause (`retention`, `explicit`), reason, selection, time |
+| `llm_content_deletions` | request (once), batch, time |
+| `llm_deletion_cleanups` | batch, time the files were cleaned. Missing means pending |
+
+For requests recorded before 0007, events are filled in from their outcomes. One
+without an outcome is left `transmitting`: it may have been sent.
+
+**Triggers:** content is written once before approval, never edited, never put back,
+and deleted only with a deletion record. Only finished requests can have text
+deleted, and a `retention` deletion only after expiry. States follow the lifecycle;
+an end state needs the matching outcome, and an outcome needs `transmitting`. **A
+request can become `transmitting` only if its project, grants, evidence, sources and
+keyword provenance are all still permitted.** Records cannot be added to a request
+after approval. All history tables are append-only. The marketplace **text** rules
+remain in the application only.
+
+## Part 8: Planned (not yet created)
 
 Each design is provisional until its milestone. Later tables that cite evidence
 must also check that the evidence belongs to the same project.
 
 | MS | Table | Purpose and key columns |
 |----|-------|-------------------------|
-| 3 | `evidence_reviews` | pending, approved or rejected; reviewer note |
-| 3 | `llm_calls` | run, model, tokens, searches, estimated cost, stop reason |
+| 3 | research summary, claim, review and suggestion tables | see `docs/milestones/MS3_IMPLEMENTATION_PLAN.md` (migration 0008 or later; the earlier `evidence_reviews` design is replaced) |
 | 4 | `competitors` | project, **source_id NOT NULL**, product name, price in minor units with currency, observed date, format, audience, positioning, differentiation |
 | 4 | `competitor_problems` | competitor, problem text, evidence |
 | 5 | `customer_feedback` | project, **source_id NOT NULL**, text, optional rating, collected date. No personal identifiers. |

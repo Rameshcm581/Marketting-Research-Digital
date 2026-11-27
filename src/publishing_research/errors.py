@@ -55,3 +55,58 @@ class DatabaseError(ResearchAssistantError):
 
 class MigrationError(DatabaseError):
     """The schema cannot be migrated safely."""
+
+
+class LlmError(ResearchAssistantError):
+    """A request to a language model was refused or failed."""
+
+
+class LlmConfigurationError(LlmError, ConfigurationError):
+    """The language-model settings or provider registry are invalid."""
+
+
+@dataclass(frozen=True)
+class Denial:
+    """One reason a request may not be sent. It names records, never their content."""
+
+    item: str
+    reason: str
+
+    def __str__(self) -> str:
+        return f"{self.item}: {self.reason}"
+
+
+class PolicyDeniedError(LlmError):
+    """At least one part of a request is not permitted, so none of it may be sent."""
+
+    def __init__(self, denials: Sequence[Denial]) -> None:
+        self.denials = tuple(denials)
+        shown = "; ".join(str(denial) for denial in self.denials[:10])
+        more = f"; and {len(self.denials) - 10} more" if len(self.denials) > 10 else ""
+        super().__init__(f"Not permitted, nothing was sent: {shown}{more}")
+
+
+class ApprovalError(LlmError):
+    """There is no approval that matches exactly what would be sent."""
+
+
+class PricingError(LlmError):
+    """No current, recently verified price is recorded for a model."""
+
+
+class BudgetExceededError(LlmError):
+    """The worst-case cost does not fit in the remaining budget."""
+
+
+class ProviderCallError(LlmError):
+    """A provider call failed. The message never repeats the provider's own text."""
+
+    def __init__(self, kind: str, *, may_have_been_processed: bool, request_id: int) -> None:
+        self.kind = kind
+        self.may_have_been_processed = may_have_been_processed
+        self.request_id = request_id
+        processed = "may have been processed" if may_have_been_processed else "was not processed"
+        super().__init__(
+            f"The provider call failed ({kind}); the request {processed}. "
+            f"It was not retried. See request {request_id}."
+        )

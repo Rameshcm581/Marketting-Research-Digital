@@ -821,7 +821,11 @@ def test_0004_replaces_one_trigger_and_adds_the_audit_table(tmp_path: Path) -> N
     make_project(old, name="Real")
     before_schema, before_rows = schema(old), dump(old)
 
-    new = Database(path)
+    # Only up to 0004, so that this shows what 0004 itself does.
+    four = tmp_path / "up-to-0004"
+    shutil.copytree(earlier, four)
+    shutil.copy(MIGRATIONS_DIR / "0004_sample_history_override.sql", four)
+    new = Database(path, four)
     with pytest.raises(DatabaseError, match="not up to date"):
         new.check_ready()
     assert new.migrate() == [4]

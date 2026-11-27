@@ -23,7 +23,7 @@
 |----|------|----------|-------|--------|
 | 1 | Foundation and research projects | A, I (first part) | — | **Passed** (2026-11-26) |
 | 2 | Keyword research and imports | B | 1 | **Passed** (2026-11-26) |
-| 3 | Market demand research | C | 2 | Not started |
+| 3 | Market demand research | C | 2 | In progress: steps 3.0, 3.1, 3.1 hardening and 3.1.1 reviewed and approved. Later steps not started |
 | 4 | Competitor analysis | D | 2 | Not started |
 | 5 | Customer research | E | 2 | Not started |
 | 6 | Niche opportunity scoring | F | 3, 4, 5 | Not started |
@@ -448,3 +448,49 @@ export is distributed.
 
 Earlier sections of this plan record results as they were at the time. Figures such
 as test counts, and the earlier inclusion of a real export, are superseded here.
+
+## Milestone 3, step 3.0: marketplace protection
+
+**Status: reviewed and approved.** Plan:
+`docs/milestones/MS3_IMPLEMENTATION_PLAN.md`. This step added no LLM gateway, AI
+library, API call or migration.
+
+**Closed:** sources linking to Payhip or Gumroad could be marked allowed;
+marketplace links in a title or publisher were not seen; marketplace names in
+words were not seen; there was no check of evidence text. All rules are now in
+`domain/marketplace.py`, apply to new sources and again at every permission check,
+and outrank any permission.
+
+**Enforced from step 3.1:** the gateway calls `evidence_llm_block_reason` for
+every record.
+
+## Milestone 3, step 3.1: shared LLM foundation and permission enforcement
+
+**Status: reviewed and approved.** Called step 4 in the implementation plan. Report:
+`docs/milestones/MS3_STEP_3_1_COMPLETION_REPORT.md`.
+
+Built: provider contract, gateway, registry, settings, permission enforcement,
+evidence grants (migration 0005), preview and cost estimate, budget and execution
+log interfaces, offline fake. **Not built in this step:** real adapters, SDKs,
+durable budget ledger, commands, research outputs.
+
+## Milestone 3, step 3.1 hardening
+
+**Status: reviewed and approved.** Report:
+`docs/milestones/MS3_STEP_3_1_HARDENING_REPORT.md`.
+
+Matching made linear and bounded; deep percent-encoding closed; revocation of a
+source's LLM permission (migration 0006); single use of approvals tied to the
+database record; real providers unavailable unconditionally; upgrade, backup and
+restore verified. Retention and deletion of stored request text were only designed
+in this step; step 3.1.1 implemented them.
+
+## Milestone 3, step 3.1.1: security closeout
+
+**Status: reviewed and approved.** Report:
+`docs/milestones/MS3_STEP_3_1_1_SECURITY_CLOSEOUT_REPORT.md`.
+
+Closed the run-on address gap (`etsy.com.Then`); 90-day retention of request text
+with deletion on command (migration 0007); request lifecycle with permission checks
+at the point of transmission; named ignore exceptions for approved reports. About
+1.4 s for 21,200 measurements was accepted.

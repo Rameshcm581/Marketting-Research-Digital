@@ -32,6 +32,7 @@ class SourceRecord(DomainModel):
 
     source: Source
     retraction: Retraction | None = None
+    llm_revoked: bool = False  # permission for LLM use taken away; nothing else changes
 
     @property
     def is_active(self) -> bool:
@@ -39,7 +40,9 @@ class SourceRecord(DomainModel):
 
     @property
     def llm_block_reason(self) -> str | None:
-        return llm_block_reason(self.source, retracted=not self.is_active)
+        return llm_block_reason(
+            self.source, retracted=not self.is_active, permission_revoked=self.llm_revoked
+        )
 
 
 class EvidenceRecord(DomainModel):

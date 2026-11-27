@@ -24,7 +24,7 @@ services to deploy and no queues.
    └────────────────────────┘
 
    providers/  (MS2+)  file importers and optional external data adapters
-   llm/        (MS3+)  the only package that may import the `anthropic` SDK
+   llm/        (MS3+)  the gateway: the only way to a model provider
 ```
 
 ## 2. Dependency rules
@@ -39,8 +39,11 @@ services to deploy and no queues.
   open database connections; a service saves what they return. This keeps them
   testable without a database.
 - `cli` and `dashboard` call `services` only.
-- `anthropic` is imported only inside `llm/`, so one gate controls what leaves the
-  machine.
+- `llm` imports `domain`, `db` and `services`. Nothing else imports `llm` yet.
+- Only `llm.gateway` uses the provider registry or calls an adapter. Adapters
+  import only the `domain.llm` contract and each other. Tests check all of this.
+- No provider library is installed or imported. A later step must narrow, and get
+  approval for, the test that forbids them.
 
 A test checks the import directions, that SQL is run only in `db`, and that no
 network or LLM library is imported.
@@ -82,21 +85,28 @@ src/publishing_research/
 │   ├── retraction.py    retractions and records with their standing
 │   ├── imports.py       import inputs and summaries
 │   ├── run.py           research runs
-│   ├── marketplace.py   recognise marketplace links
-│   └── llm_policy.py    may this source go to an LLM?
+│   ├── marketplace.py   every rule for recognising marketplace links and names
+│   ├── llm.py           provider request, response, preview and approval contracts
+│   ├── llm_payload.py   the exact form in which records are sent
+│   ├── llm_requests.py  request lifecycle and retention rules
+│   ├── money.py         integer micro-dollars, price entries, worst-case cost
+│   └── llm_policy.py    may this source, evidence or keyword go to an LLM?
 ├── db/
 │   ├── database.py      connections and transactions
 │   ├── migrator.py      ordered, checksummed migrations
 │   ├── migrations/      0001_foundation, 0002_keyword_research, 0003_import_provenance,
-│   │                    0004_sample_history_override
+│   │                    0004_sample_history_override, 0005_llm_governance,
+│   │                    0006_llm_source_revocation, 0007_llm_retention_and_lifecycle
 │   ├── snapshot.py      copy a database's files without opening it
 │   ├── audit.py         read an audit copy of any schema version
-│   └── repositories/    projects, evidence, keywords, runs, imports, retractions
+│   └── repositories/    projects, evidence, keywords, runs, imports, retractions, llm
 ├── agents/keywords/     generator.py, intent.py, seasonal.py (more in MS3–MS7)
 ├── providers/           csv_table.py, keyword_metrics.py, google_trends.py, trends_check.py
-├── services/            projects, evidence, keywords, imports, samples
+├── services/            projects, evidence, keywords, imports, samples, llm_permissions
 ├── cli/                 one module per command group
-├── llm/                 (MS3+)
+├── llm/                 gateway, policy, prompts, registry, config, secrets, budget,
+│   │                    execution_log
+│   └── providers/       base (contract) and fake; real adapters are not built
 └── dashboard/           (MS8)
 ```
 
@@ -161,26 +171,32 @@ Pandas reads every cell as text, so it never guesses types. The standard `csv`
 module first checks that each row has the right number of fields, because Pandas
 pads short rows without saying so.
 
-## 6. Claude integration (design only, built from MS3)
+## 6. Model integration
 
-MS1 and MS2 contain no Anthropic code or dependency.
+Step 3.1 of Milestone 3 built the provider-independent foundation. No real
+provider exists. Current design and limits:
+`docs/milestones/MS3_STEP_3_1_COMPLETION_REPORT.md`.
 
 ### 6.1 Gateway
 
 `llm.gateway.LLMGateway` is the single exit point. It:
 
-1. accepts **evidence IDs**, not raw third-party text;
-2. loads each source and calls `domain.llm_policy` **through `SourceRecord`**, so
-   retraction is checked; it also refuses retracted evidence. One blocked item
-   fails the whole request. Keyword text imported from a blocked source must be
-   treated as blocked too;
-3. enforces per-run and monthly budget caps before calling;
-4. records model, token counts, search count and estimated cost in `llm_calls`;
-5. returns validated Pydantic objects or a typed error.
+1. accepts **record IDs, a task and the user's question**, never raw third-party
+   text;
+2. applies every permission rule to the whole request; one refused item refuses
+   all of it;
+3. builds the exact request and a worst-case cost, and requires a matching,
+   single-use approval;
+4. records the approval, and checks every permission again in the write
+   transaction that marks the request `transmitting` (the point of no return),
+   then calls once, with no retry and no substitute. Nothing is sent unless the
+   database holds the record, and **no real provider can be called in this version**;
+5. validates the result and returns a normalised response or a typed error.
 
-If no credential is configured, LLM features are shown as unavailable and
-everything else keeps working. The SDK resolves credentials itself
-(`ANTHROPIC_API_KEY` or an `ant auth login` profile). The app never stores them.
+The rest of this section is the **earlier design for Claude only**, written before
+Milestone 3. It is kept until the provider step replaces it. Where it differs from
+the above or from the Milestone 3 plan, they apply. In particular, **refusal
+fallbacks and ambient credential discovery must not be used**.
 
 ### 6.2 Request conventions
 
@@ -194,7 +210,7 @@ Confirm these against current API documentation when MS3 starts.
 - Do not send `temperature`, `top_p`, `top_k`, `budget_tokens` or a forced
   `tool_choice`; current models reject them.
 - Check `stop_reason` before reading content, and handle `refusal`, `max_tokens`
-  and `pause_turn`. Enable server-side refusal fallbacks.
+  and `pause_turn`. Do **not** enable refusal fallbacks: no other model may answer.
 - Treat all source text as untrusted data: it is delimited, and instructions found
   inside it are not followed.
 

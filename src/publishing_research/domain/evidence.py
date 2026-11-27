@@ -34,7 +34,10 @@ from publishing_research.domain.enums import (
     LlmUsePermission,
     SourceType,
 )
-from publishing_research.domain.marketplace import is_marketplace_host, mentions_marketplace
+from publishing_research.domain.marketplace import (
+    is_marketplace_host,
+    source_marketplace_signal,
+)
 
 _URL_ADAPTER = TypeAdapter(HttpUrl)
 _HTTP_PREFIX = re.compile(r"https?://", re.IGNORECASE)
@@ -61,10 +64,14 @@ OptionalLine300 = Annotated[Annotated[str, SINGLE_LINE, length(300)] | None, BLA
 OptionalNote = Annotated[Annotated[str, TEXT_BLOCK, length(1000)] | None, BLANK_TO_NONE]
 
 
-def points_to_marketplace(url: str | None, reference: str | None) -> bool:
+def marketplace_signal(
+    *, url: str | None, title: str | None, reference: str | None, publisher: str | None
+) -> str | None:
+    """Why these source fields show marketplace content, or None."""
+    # The host as a browser reads it catches encodings that plain text matching might not.
     if url is not None and is_marketplace_host(url_host(url)):
-        return True
-    return reference is not None and mentions_marketplace(reference)
+        return f"the URL has a marketplace link ({url_host(url)})"
+    return source_marketplace_signal(url=url, title=title, reference=reference, publisher=publisher)
 
 
 class SourceBase(DomainModel):
@@ -94,6 +101,15 @@ class SourceBase(DomainModel):
         return self
 
 
+def _signal_in(values: dict[str, Any]) -> str | None:
+    return marketplace_signal(
+        url=values.get("url"),
+        title=values.get("title"),
+        reference=values.get("reference"),
+        publisher=values.get("publisher"),
+    )
+
+
 class SourceCreate(SourceBase):
     """New source input."""
 
@@ -115,12 +131,14 @@ class SourceCreate(SourceBase):
     @field_validator("is_marketplace_content")
     @classmethod
     def _detect_marketplace(cls, value: bool, info: ValidationInfo) -> bool:
-        return value or points_to_marketplace(info.data.get("url"), info.data.get("reference"))
+        return value or _signal_in(info.data) is not None
 
     @model_validator(mode="after")
     def _marketplace_cannot_be_allowed(self) -> Self:
         if self.is_marketplace_content and self.llm_use_permission is LlmUsePermission.ALLOWED:
-            raise ValueError("marketplace content cannot be marked as allowed for LLM use")
+            found = _signal_in(self.__dict__)
+            detail = f": {found}" if found else ""
+            raise ValueError(f"marketplace content cannot be marked as allowed for LLM use{detail}")
         return self
 
 

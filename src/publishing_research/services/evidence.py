@@ -3,6 +3,7 @@ import sqlite3
 
 from publishing_research.db.database import Database
 from publishing_research.db.repositories.evidence import EvidenceRepository
+from publishing_research.db.repositories.llm import LlmRepository
 from publishing_research.db.repositories.retractions import RetractionRepository
 from publishing_research.domain.enums import ProjectStatus
 from publishing_research.domain.evidence import Evidence, EvidenceCreate, Source, SourceCreate
@@ -41,8 +42,16 @@ def source_records_in(connection: sqlite3.Connection, project_id: int) -> list[S
     retracted = {
         r.source_id: r for r in RetractionRepository(connection).list_for_project(project_id)
     }
+    permissions = LlmRepository(connection)
+    revoked = (
+        permissions.revoked_sources(project_id) if permissions.can_hold_revocations() else set()
+    )
     return [
-        SourceRecord(source=source, retraction=retracted.get(source.id))
+        SourceRecord(
+            source=source,
+            retraction=retracted.get(source.id),
+            llm_revoked=source.id in revoked,
+        )
         for source in EvidenceRepository(connection).list_sources(project_id)
     ]
 

@@ -13,13 +13,15 @@ from publishing_research.services.projects import ProjectService
 from tests.factories import project_data, source_data
 
 SAMPLE_FILE = Path(__file__).parent.parent / "data" / "samples" / "sample_projects.json"
+# The application's own settings, and anything a model provider's library might read.
+PRIVATE_PREFIXES = ("PR_", "ANTHROPIC_", "OPENAI_", "GEMINI_", "GOOGLE_")
 
 
 @pytest.fixture(autouse=True)
 def isolated_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    """Keep the developer's .env, PR_* variables and log handlers out of tests."""
+    """Keep the developer's .env, PR_* variables, API keys and log handlers out of tests."""
     for name in list(os.environ):
-        if name.startswith("PR_"):
+        if name.startswith(PRIVATE_PREFIXES) or name.endswith("_API_KEY"):
             monkeypatch.delenv(name)
     monkeypatch.chdir(tmp_path)
     yield

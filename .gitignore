@@ -109,8 +109,9 @@ secrets.ini
 *.[pP][pP][tT][xX]
 *.[hH][tT][mM][lL]
 *.[hH][tT][mM]
-*-report.md
-*_report.md
+# Markdown reports, in any mix of capital and small letters, on every system
+*-[rR][eE][pP][oO][rR][tT].[mM][dD]
+*_[rR][eE][pP][oO][rR][tT].[mM][dD]
 *.ipynb
 
 # ---- Archives, which can hide any of the above
@@ -127,7 +128,7 @@ secrets.ini
 # Anchored with "/" so that source packages with these names stay tracked.
 /private/
 /exports/
-/reports/
+/[rR][eE][pP][oO][rR][tT][sS]/
 /output/
 /outputs/
 /notes/
@@ -183,3 +184,10 @@ data/samples/*
 # Synthetic test fixture: made-up terms and generated values in the layout of a
 # Trends export. No real export is tracked. See TRENDS_VALIDATION.md.
 !tests/fixtures/google_trends/synthetic_weekly_time_series.csv
+# Milestone reports, approved one at a time. The Markdown report rules above hide
+# them on every system. Every other report stays ignored. Write each line with the
+# file's exact name. For a later report: read all of it, then add its line here and
+# in tests/test_repository_hygiene.py.
+!/docs/milestones/MS3_STEP_3_1_COMPLETION_REPORT.md
+!/docs/milestones/MS3_STEP_3_1_HARDENING_REPORT.md
+!/docs/milestones/MS3_STEP_3_1_1_SECURITY_CLOSEOUT_REPORT.md

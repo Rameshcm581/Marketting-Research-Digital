@@ -31,6 +31,9 @@ class Database:
             # Without this, INSERT OR REPLACE deletes rows without firing delete triggers.
             connection.execute("PRAGMA recursive_triggers = ON")
             connection.execute("PRAGMA journal_mode = WAL")
+            # Deleted and replaced content is overwritten with zeros. SQLite's own
+            # default depends on how it was built.
+            connection.execute("PRAGMA secure_delete = ON")
         except sqlite3.Error:
             connection.close()
             raise
@@ -53,6 +56,28 @@ class Database:
             if connection.in_transaction:
                 connection.execute("ROLLBACK")
             connection.close()
+
+    def compact(self) -> bool:
+        """Rewrite the database file and empty the write-ahead log, so that deleted
+        text does not stay in either. It cannot reach backups or the disk itself.
+
+        False if it could not be completed, for example because another program has
+        the database open. It is safe to try again.
+        """
+        try:
+            connection = self._connect()
+        except (sqlite3.Error, OSError) as exc:
+            raise DatabaseError(f"Cannot open database {self.path}: {exc}") from exc
+        try:
+            connection.execute("VACUUM")
+            busy = connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
+        except sqlite3.OperationalError:  # locked, or no room for the rewritten file
+            return False
+        except sqlite3.Error as exc:
+            raise DatabaseError(f"Database operation failed: {exc}") from exc
+        finally:
+            connection.close()
+        return bool(busy == 0)
 
     def migrate(self) -> list[int]:
         """Create or upgrade the schema. Returns the versions applied."""
